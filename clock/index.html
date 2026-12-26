@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07090d">
+<title>Clock</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #07090d radial-gradient(ellipse at center, #111722 0%, #07090d 70%);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #time {
+    color: #c3ccda;
+    font-size: min(21vw, 60vh);
+    font-weight: 300;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  #date {
+    color: #5d6779;
+    font-size: min(4.5vw, 9vh);
+    letter-spacing: 0.15em;
+    margin-top: 3vh;
+  }
+</style>
+</head>
+<body>
+  <div id="time">--:--:--</div>
+  <div id="date">--/--/--</div>
+
+<script>
+  var timeEl = document.getElementById('time');
+  var dateEl = document.getElementById('date');
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function render() {
+    var now = new Date();
+    timeEl.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+    dateEl.textContent = pad(now.getDate()) + '/' + pad(now.getMonth() + 1) + '/' + pad(now.getFullYear() % 100);
+  }
+
+  // Update right as each new second starts, so the clock does not drift.
+  function tick() {
+    render();
+    setTimeout(tick, 1000 - (Date.now() % 1000));
+  }
+  tick();
+
+  // Refresh immediately when returning to the tab.
+  document.addEventListener('visibilitychange', render);
+
+  // Click or tap to enter and leave full screen.
+  document.addEventListener('click', function () {
+    var root = document.documentElement;
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else if (root.requestFullscreen) {
+      root.requestFullscreen();
+    }
+  });
+</script>
+</body>
+</html>
